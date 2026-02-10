@@ -10,21 +10,37 @@ export function AuthProvider({ children }) {
 
   // TODO: signup
   const signup = async (username) => {
-    const response = await fetch(ApI + "/signup", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ username }),
-    });
-    const result = await response.json();
-    setToken(result.token);
-    setLocation("TABLET");
+    try {
+      const response = await fetch(ApI + "/signup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ username }),
+      });
+      const result = await response.json();
+      setToken(result.token);
+      setLocation("TABLET");
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   // TODO: authenticate
+  const authenticate = async () => {
+    try {
+      if (!token) throw Error("Token Not Found.");
+      const response = await fetch(API + "/authenticate", {
+        headers: { Authorization: "Bearer" + token },
+      });
+      if (!response.ok) throw Error("Authentication Failed.");
+      setLocation("TUNNEL");
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
-  const value = { location };
+  const value = { signup, authenticate, loaction };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
